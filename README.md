@@ -17,12 +17,12 @@ committed before any model output was produced.
 | | QWK [95% CI] | MAE |
 |---|---|---|
 | names | 0.183 [0.157, 0.211] | 0.897 |
-| full | 0.328 [0.294, 0.362] | 0.684 |
+| full | 0.328 [0.294, 0.361] | 0.684 |
 | shuffled | 0.246 [0.219, 0.272] | 0.702 |
 | train-mean baseline | 0 | 0.511 |
 | rater 1 vs rater 2 | 0.520 | 0.498 |
 
-The full rubric helped, against the registered prediction. Details and limits are in the [report](report/report.pdf).
+The full rubric helped, against the registered prediction. Details and limits are in the [report](report/report.pdf) and the [slides](slides/slides.pdf).
 Changes made after the pilot are listed under "Amendments" in the pre-registration.
 
 ## Files
@@ -38,7 +38,7 @@ Changes made after the pilot are listed under "Amendments" in the pre-registrati
 | `src/pilot_report.py` | Speed, format and quote checks; never reads human scores |
 | `src/analyse.py` | The pre-registered analysis; writes `results/analysis.json` |
 | `src/errors.py` | Error analysis, human reference and the post-hoc check; writes `results/errors.json` |
-| `src/figures.py` | Draws `results/figure1.png` |
+| `src/figures.py` | Draws `results/figure1.png` and `results/figure2.png` |
 | `src/demo.py` | Live demo |
 | `results/` | Raw model outputs of the main run and everything computed from them |
 | `requirements-gpu.lock`, `requirements-demo.lock`, `requirements-analysis.txt` | Package versions |
@@ -52,7 +52,7 @@ pip install -r requirements-analysis.txt   # Python 3.12
 bash reproduce.sh
 ```
 
-This rebuilds every number and the figure from the saved model outputs.
+This rebuilds every number and both figures from the saved model outputs.
 
 ## Run the model again
 

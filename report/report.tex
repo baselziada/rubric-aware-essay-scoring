@@ -1,22 +1,67 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{mathptmx}
-\usepackage[margin=2.2cm]{geometry}\usepackage{booktabs,graphicx,microtype,enumitem,caption}
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{booktabs,graphicx,microtype,enumitem,amsmath}
+\usepackage{tikz}\usetikzlibrary{positioning}
 \usepackage[hidelinks]{hyperref}
-\setlist{nosep,leftmargin=*}\captionsetup{font=small,labelfont=bf}
-\title{\vspace{-1.2cm}\large\bfseries Does rubric-aware prompting improve criterion-level essay scoring?\\ A controlled experiment on ELLIPSE}
-\author{Basel Zeyada}\date{22 December 2026}
+\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{5pt}
+\setlist{nosep,leftmargin=*}
+\biboptions{numbers,sort&compress}
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty\def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{plain}
 \begin{document}
-\maketitle
-\begin{abstract}\noindent Large language models are often given a full scoring rubric, but it is unclear whether they use it. I scored 600 held-out ELLIPSE essays on six criteria with Qwen3-8B under three prompts: criterion names only, the full rubric, and a control in which each descriptor is attached to a wrong score level. Hypotheses and tests were registered before any result existed. Contrary to my prediction, the full rubric improved agreement with human raters: QWK 0.328 against 0.183 (difference 0.145, 95\% CI [0.123, 0.167]). It also beat the shuffled rubric on average (0.246), but one of three shuffles matched it. A post-hoc check suggests that most of the gain comes from less severe scoring and not from better ranking. The model stays well below human agreement (0.520), and its absolute error is worse than always predicting the train mean.\end{abstract}
+\begin{frontmatter}
+\title{{\LARGE\bfseries Does Rubric-Aware Prompting Improve Criterion-Level Essay Scoring? A Pre-Registered Experiment with a Shuffled-Rubric Control}}
+\author{Basel Abdel Maksoud Zeyada}
+\address{Artificial Intelligence Science Department, Faculty of Computer Science and Engineering,\\ New Mansoura University, New Mansoura, Egypt\\[3pt] {\normalfont\upshape \href{mailto:basilziada62@gmail.com}{basilziada62@gmail.com}, \href{mailto:basel.zeyada@nmu.edu.eg}{basel.zeyada@nmu.edu.eg}}}
+\begin{abstract}
+Large language models are often given a full scoring rubric, but it is unclear whether they use it. I scored 600 held-out ELLIPSE essays on six criteria with Qwen3-8B under three prompts: criterion names only, the full rubric, and a control in which each descriptor is attached to a wrong score level. Hypotheses and tests were registered before any result existed. Contrary to my prediction, the full rubric improved agreement with human raters: QWK 0.328 against 0.183 (difference 0.145, 95\% CI [0.123, 0.167]). It also beat the shuffled rubric on average (0.246), but one of three shuffles matched it. A post-hoc check suggests that most of the gain comes from less severe scoring and not from better ranking. The model stays well below human agreement (0.520), and its absolute error is worse than always predicting the train mean.
+\end{abstract}
+\begin{keyword}
+automated essay scoring \sep large language models \sep analytic rubric \sep prompting \sep ELLIPSE \sep pre-registration
+\end{keyword}
+\end{frontmatter}
 
-\section{Literature context and gap}
-\textbf{The human reference is modest.} ELLIPSE contains 6,482 essays by English language learners. Two trained raters scored each essay on six analytic criteria. Before adjudication, Cohen's kappa ranged from 0.518 (vocabulary) to 0.593 (grammar) \cite{crossley}. Model results on this corpus should be read against that level.
+\section{Introduction}
+Analytic essay scoring gives a separate score for each aspect of writing, such as grammar or cohesion. The scores follow a rubric, which describes what each level looks like. Large language models (LLMs) can score essays from a prompt alone, and the rubric is often pasted into that prompt. It is not obvious that this helps. A model may ignore the descriptors, or it may react only to a longer prompt.
 
-\textbf{More rubric text does not reliably help.} On TOEFL11, three of four models scored about as accurately with a simplified rubric as with the full one, and the fourth became less accurate as detail increased \cite{yoshida}. The closest study to this one compared trait names with full guidelines on ELLIPSE for five open-weight models \cite{kucia}. Trait names were better for Llama-3.1-70B (mean QWK 0.321 against 0.235) and slightly better for Llama-3.1-8B (0.184 against 0.173). They were equal for GPT-OSS-20B and worse for Llama-3.1-405B and GPT-OSS-120B.
+This paper tests both possibilities on ELLIPSE, a corpus of 6,482 essays by English language learners. Two trained raters scored each essay on six criteria. Before adjudication, their Cohen's kappa ranged from 0.518 (vocabulary) to 0.593 (grammar) \cite{crossley}, so model results on this corpus should be read against moderate human agreement.
 
-\textbf{Small models react to how a rubric is presented.} When score descriptions were listed in another order, the correlations of Qwen3-8B with reference scores moved by more than 0.05 \cite{li}. That study does not describe attaching descriptions to the wrong scores.
+The study makes three contributions:
+\begin{itemize}
+\item a pre-registered comparison of criterion names and the full rubric for one small open-weight model, with three runs per condition;
+\item a shuffled-rubric control, which keeps the text of the descriptors but attaches each one to a wrong level;
+\item an error analysis that separates how severely the model scores from how well it ranks essays.
+\end{itemize}
 
-\textbf{Gap.} Comparing a full rubric with criterion names shows whether rubric text changes agreement. It does not show whether the model uses what the descriptors say, because the two prompts also differ in length. Neither rubric-detail study above reports a control that keeps the descriptors but breaks their link to the score levels, and neither reports repeated runs. This study adds that control and repeats every condition three times.
+\begin{figure*}[t]\centering\footnotesize
+\begin{tikzpicture}[box/.style={draw,align=center,minimum height=1.15cm,inner sep=4pt},>=latex]
+\node[box,text width=2.4cm] (e) {600 test essays};
+\node[box,text width=3.1cm,right=0.75cm of e] (f) {Full\\descriptors at the right levels};
+\node[box,text width=3.1cm,above=0.25cm of f] (n) {Names\\criterion names only};
+\node[box,text width=3.1cm,below=0.25cm of f] (s) {Shuffled\\descriptors at wrong levels};
+\node[box,text width=2.5cm,right=0.75cm of f] (m) {Qwen3-8B\\3 runs per condition};
+\node[box,text width=2.9cm,right=0.75cm of m] (o) {JSON per criterion: quote, justification, score, confidence};
+\node[box,text width=2.4cm,right=0.75cm of o] (h) {QWK, MAE and bias against human scores};
+\foreach \x in {n,f,s} {\draw[->] (e.east) -- (\x.west); \draw[->] (\x.east) -- (m.west);}
+\draw[->] (m) -- (o); \draw[->] (o) -- (h);
+\end{tikzpicture}
+\caption{Experiment design. Only the rubric block of the prompt changes. H1 compares Full with Names, and H2 compares Full with Shuffled.}\label{fig:design}
+\end{figure*}
+
+\section{Related work}
+\subsection{LLMs as essay scorers}
+LLMs can score essays without training on scored examples. Lee et al.\ \cite{lee} let the model write scoring criteria for each trait and score one trait at a time, and this raised QWK over a plain prompt on ASAP and TOEFL11. Agreement with human graders can still be weak. Mathew et al.\ \cite{mathew} found that GPT and Llama models used without training tend to give higher scores than humans to short or underdeveloped essays, and lower scores to longer essays with minor language errors.
+
+\subsection{Rubric detail in the prompt}
+More rubric text does not reliably help. On TOEFL11, three of four models scored about as accurately with a simplified rubric as with the full one, and the fourth became less accurate as detail increased \cite{yoshida}. The closest study to this one compared trait names with full guidelines on ELLIPSE for five open-weight models \cite{kucia}. Trait names were better for Llama-3.1-70B (mean QWK 0.321 against 0.235) and slightly better for Llama-3.1-8B (0.184 against 0.173). They were equal for GPT-OSS-20B and worse for Llama-3.1-405B and GPT-OSS-120B.
+
+\subsection{Sensitivity to how the rubric is presented}
+Small models react to how a rubric is presented. When score descriptions were listed in another order, the correlations of Qwen3-8B with reference scores moved by more than 0.05 \cite{li}. That study does not describe attaching descriptions to the wrong scores.
+
+\subsection{Gap}
+Comparing a full rubric with criterion names shows whether rubric text changes agreement. It does not show whether the model uses what the descriptors say, because the two prompts also differ in length. Neither of the two rubric-detail studies \cite{yoshida,kucia} mentions a control that keeps the descriptors but breaks their link to the score levels, and neither mentions repeated runs of the same essay. This study adds that control and repeats every condition three times.
 
 \section{Question and hypotheses}
 Does the full rubric improve agreement with expert raters, compared with criterion names only? If it changes the scores, does the model use the meaning of the level descriptors?
@@ -27,66 +72,140 @@ Does the full rubric improve agreement with expert raters, compared with criteri
 The question, metric, tests and refutation rules were committed before any model output existed (commit \texttt{51c6778}). Three amendments were committed after the technical pilot and before any test essay was scored (commit \texttt{e2b2070}).
 
 \section{Method}
-\textbf{Design.} One factor varies: the rubric block of the prompt. \emph{Names} lists the six criteria. \emph{Full} adds the official descriptor of each whole level, 1 to 5. \emph{Shuffled} contains exactly the same descriptors, but within each criterion every descriptor is attached to a wrong level. Three shuffles are used, one per run. Every other word of the prompt is identical.
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{The rubric block for one criterion (grammar) in each condition. Shuffled is shown for run 1.}\label{tab:rubric}
+\begin{tabular}{@{}lp{0.41\linewidth}p{0.41\linewidth}@{}}\toprule
+Level & Full & Shuffled\\\midrule
+5.0 & Command of grammar and usage with few or no errors. & Some errors in grammar and usage.\\
+4.0 & Minimal errors in grammar and usage. & Command of grammar and usage with few or no errors.\\
+3.0 & Some errors in grammar and usage. & Many errors in grammar and usage.\\
+2.0 & Many errors in grammar and usage. & Errors in grammar and usage throughout.\\
+1.0 & Errors in grammar and usage throughout. & Minimal errors in grammar and usage.\\\midrule
+\multicolumn{3}{@{}l}{Names shows only the word ``Grammar''.}\\\bottomrule
+\end{tabular}\end{table}
 
-\textbf{Data split.} The corpus's own split is kept: 3,911 train and 2,571 test essays (39.7\% held out). From the test set, 600 essays were drawn at random with a fixed seed. The size follows a rule set in advance: the largest of 600, 400 or 300 essays that fits in 5 hours of free compute. Train essays were used only for the baseline and for the 20-essay pilot.
+\subsection{Design}
+One factor varies: the rubric block of the prompt (Figure~\ref{fig:design}, Table~\ref{tab:rubric}). \emph{Names} lists the six criteria. \emph{Full} adds the official descriptor of each whole level, 1 to 5. \emph{Shuffled} contains exactly the same descriptors, but within each criterion every descriptor is attached to a wrong level. Three shuffles are used, one per run. Every other word of the prompt is identical.
 
-\textbf{Model.} Qwen3-8B, 4-bit AWQ (\texttt{Qwen/Qwen3-8B-AWQ}, revision \texttt{4da05a8}), with thinking mode off. It is open-weight, fits a free 16\,GB T4 GPU, and is close in size to the smallest model in \cite{kucia}. A fixed local revision also avoids the silent changes of a hosted API.
+\begin{figure}[t]\centering\footnotesize
+\begin{tikzpicture}[box/.style={draw,align=center,minimum height=0.8cm,inner sep=3pt},>=latex]
+\node[box,text width=5.2cm] (c) {ELLIPSE corpus: 6,482 essays};
+\node[box,text width=3.5cm,below=0.5cm of c,xshift=-2.05cm] (tr) {Train: 3,911 (60.3\%)};
+\node[box,text width=3.5cm,below=0.5cm of c,xshift=2.05cm] (te) {Test: 2,571 (39.7\%)};
+\node[box,text width=1.6cm,below=0.5cm of tr,xshift=-0.98cm] (b) {Baseline means};
+\node[box,text width=1.6cm,below=0.5cm of tr,xshift=0.98cm] (p) {Pilot:\\20 essays};
+\node[box,text width=1.6cm,below=0.5cm of te,xshift=-0.98cm] (s) {Scored:\\600 essays};
+\node[box,dashed,text width=1.6cm,below=0.5cm of te,xshift=0.98cm] (u) {Not used:\\1,971 essays};
+\draw[->] (c) -- (tr); \draw[->] (c) -- (te); \draw[->] (tr) -- (b); \draw[->] (tr) -- (p); \draw[->] (te) -- (s); \draw[->] (te) -- (u);
+\end{tikzpicture}
+\caption{Data split. The model scored the 600 essays under all three conditions. No test essay was used for the baseline or the pilot.}\label{fig:split}
+\end{figure}
+\subsection{Data split}
+The corpus's own split is kept (Figure~\ref{fig:split}): 3,911 train and 2,571 test essays (39.7\% held out). From the test set, 600 essays were drawn at random with a fixed seed. The size follows a rule set in advance: the largest of 600, 400 or 300 essays that fits in 5 hours of free compute. Train essays were used only for the baseline and for the 20-essay pilot.
 
-\textbf{Prompting, not fine-tuning.} The question is about what a rubric in the prompt does. Fine-tuning on scored essays would teach the scale from the scores and hide that effect.
+\subsection{Model}
+Qwen3-8B \cite{qwen}, 4-bit AWQ \cite{awq} (\texttt{Qwen/Qwen3-8B-AWQ}, revision \texttt{4da05a8}), with thinking mode off. It is open-weight, fits a free 16\,GB T4 GPU, and is close in size to the smallest model in \cite{kucia}. A fixed local revision also avoids the silent changes of a hosted API.
 
-\textbf{Rubric encoding and output.} The rubric is stored as JSON and rendered into the prompt by code, so the three conditions come from one source. The model returns, for each criterion, a verbatim quote, a one-sentence justification, a score from 1.0 to 5.0 in steps of 0.5, and a confidence from 0 to 1. The schema is enforced during decoding. The quote comes before the score, so the score can depend on the evidence.
+\subsection{Prompting instead of fine-tuning}
+The question is about what a rubric in the prompt does. Fine-tuning on scored essays would teach the scale from the scores and hide that effect.
 
-\textbf{Runs.} Three runs per condition with fixed seeds (temperature 0.7, top-p 0.8, top-k 20), giving $600\times3\times3=5{,}400$ outputs.
+\subsection{Rubric encoding and output}
+The rubric is stored as JSON and rendered into the prompt by code, so the three conditions come from one source. The model returns, for each criterion, a verbatim quote, a one-sentence justification, a score from 1.0 to 5.0 in steps of 0.5, and a confidence from 0 to 1. The schema is enforced during decoding with XGrammar \cite{xgrammar}. The quote comes before the score, so the score can depend on the evidence.
 
-\textbf{Metrics.} Quadratic weighted kappa (QWK) is the primary metric, averaged over criteria and runs. It corrects for chance and penalises large errors more. Mean absolute error (MAE) and bias are secondary, because QWK does not show the size or direction of errors. The baseline predicts the train mean of each criterion, rounded to 0.5. A constant has QWK 0, so it is compared on MAE. The human reference is the QWK between the two raters on the same essays. The released score averages both raters and is less noisy than either one, so this is a reference point and not a strict ceiling.
+\subsection{Runs}
+Each condition was run three times with fixed seeds (temperature 0.7, top-p 0.8, top-k 20). This gives $600\times3\times3=5{,}400$ outputs.
 
-\textbf{Statistics.} Paired bootstrap over essays (10,000 resamples, all outputs of an essay kept together), 95\% percentile intervals, and Holm correction over H1 and H2. Cohen's $d_z$ and a Wilcoxon test on per-essay absolute error serve as checks. Per-criterion comparisons are exploratory.
+\subsection{Metrics}
+Quadratic weighted kappa (QWK) \cite{cohen} is the primary metric, averaged over criteria and runs. It corrects for chance and penalises large errors more. Mean absolute error (MAE) and bias are secondary, because QWK does not show the size or direction of errors. The baseline predicts the train mean of each criterion, rounded to 0.5. A constant has QWK 0, so it is compared on MAE. The human reference is the QWK between the two raters on the same essays. The released score averages both raters and is less noisy than either one, so this is a reference point and not a strict ceiling.
 
-\textbf{Compute.} Two free Kaggle T4 GPUs with vLLM 0.8.5.post1. Every package version is pinned.
+\subsection{Statistics}
+Intervals and tests come from a paired bootstrap \cite{efron} over essays with 10,000 resamples. All outputs of an essay are kept together. Intervals are 95\% percentile intervals, and p-values are Holm-corrected over H1 and H2. Cohen's $d_z$ and a Wilcoxon test on per-essay absolute error serve as checks. Per-criterion comparisons are exploratory.
 
-\textbf{What the pilot changed.} The first complete pilot run produced 1,079 half scores out of 1,080. The JSON constraint library had stored 3.0 as ``3'', so the model could not write ``3.0'' and was pushed to 3.5. Scores are now constrained as strings, and the pilot was repeated. Without this check, the output format would have distorted every result.
+\subsection{Compute}
+The experiment ran for 3.3 hours on two free Kaggle T4 GPUs with vLLM 0.8.5.post1 \cite{vllm}. Every package version is pinned.
+
+\subsection{What the pilot changed}
+The first complete pilot run produced 1,079 half scores out of 1,080. The JSON constraint library had stored 3.0 as ``3'', so the model could not write ``3.0'' and was pushed to 3.5. Scores are now constrained as strings, and the pilot was repeated. Without this check, the output format would have distorted every result.
 
 \section{Results}
-All 5,400 outputs were valid and all 600 essays were analysed. Five outputs needed more than one attempt.
+All 5,400 outputs were valid and all 600 essays were analysed (Table~\ref{tab:main}). Five outputs needed more than one attempt.
 
-\begin{table}[h]\centering\small
-\caption{Agreement with the released human score, averaged over six criteria and three runs, with 95\% bootstrap intervals.}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Agreement with the released human score, averaged over six criteria and three runs, with 95\% bootstrap intervals.}\label{tab:main}
 \begin{tabular}{lccc}\toprule
  & QWK & MAE & Bias\\\midrule
 Names & 0.183 [0.157, 0.211] & 0.897 [0.865, 0.929] & $-0.86$\\
-Full & \textbf{0.328} [0.294, 0.362] & 0.684 [0.663, 0.707] & $-0.53$\\
+Full & \textbf{0.328} [0.294, 0.361] & 0.684 [0.663, 0.707] & $-0.53$\\
 Shuffled & 0.246 [0.219, 0.272] & 0.702 [0.680, 0.725] & $-0.51$\\\midrule
 Baseline (train mean) & 0 & \textbf{0.511} & $-0.10$\\
-Human reference (rater 1 vs rater 2) & 0.520 & 0.498 & --\\\bottomrule
+Rater 1 vs rater 2 & 0.520 & 0.498 & --\\\bottomrule
 \end{tabular}\end{table}
 
-\textbf{H1 is refuted: the full rubric helps.} Full minus Names is $+0.145$ QWK, 95\% CI [0.123, 0.167], Holm-adjusted $p<0.001$, $d_z=-0.81$ on absolute error. The direction is the opposite of the one predicted. It holds for all six criteria, from $+0.083$ (cohesion) to $+0.234$ (conventions).
+\subsection{H1 is refuted: the full rubric helps}
+Full minus Names is $+0.145$ QWK, 95\% CI [0.123, 0.167], Holm-adjusted $p<0.001$, $d_z=-0.81$ on absolute error. The direction is the opposite of the one predicted. It holds for all six criteria (Table~\ref{tab:criteria}), from $+0.083$ (cohesion) to $+0.234$ (conventions).
 
-\textbf{H2 is supported on average.} Full minus Shuffled is $+0.083$ QWK, 95\% CI [0.059, 0.106], Holm-adjusted $p<0.001$. The effect on absolute error is very small ($d_z=-0.09$). The three shuffles also differ a lot: QWK was 0.335, 0.153 and 0.249. The first is as good as Full. The interval covers variation between essays, not between shuffles, so H2 rests on only three shuffles.
+\begin{figure}[t]\centering\includegraphics[width=0.8\linewidth]{../results/figure2.png}
+\caption{QWK of each run, averaged over the six criteria. Numbers give the run, and lines give the mean. In Shuffled, each run uses a different shuffle.}\label{fig:runs}
+\end{figure}
+\subsection{H2 is supported on average}
+Full minus Shuffled is $+0.083$ QWK, 95\% CI [0.059, 0.106], Holm-adjusted $p<0.001$. The effect on absolute error is very small ($d_z=-0.09$). The three shuffles also differ a lot (Figure~\ref{fig:runs}): QWK was 0.335, 0.153 and 0.248. The first is as good as Full. The interval covers variation between essays, not between shuffles, so H2 rests on only three shuffles.
 
-\textbf{Against the baseline and the human reference.} Every condition has a larger MAE than always predicting the train mean, so none is usable as a scorer without calibration. Full reaches QWK 0.328, against 0.520 between the two raters. Compared with single raters, which is the like-for-like comparison, Full reaches 0.291.
+\subsection{Against the baseline and the human reference}
+Every condition has a larger MAE than always predicting the train mean, so none is usable as a scorer without calibration. Full reaches QWK 0.328, against 0.520 between the two raters. Compared with single raters, which is the like-for-like comparison, Full reaches 0.291.
 
-\begin{figure}[t]\centering\includegraphics[width=\linewidth]{../results/figure1.png}
-\caption{(a) QWK by criterion, mean of three runs, with 95\% bootstrap intervals over 600 essays. Bars show agreement between the two human raters on the same essays. (b) Mean model score at each human score level, all criteria pooled. Levels 1.0, 1.5 and 5.0 hold only 6, 30 and 25 scores.}\end{figure}
+\begin{figure*}[t]\centering\includegraphics[width=0.92\textwidth]{../results/figure1.png}
+\caption{(a) QWK by criterion, mean of three runs, with 95\% bootstrap intervals over 600 essays. Bars show agreement between the two human raters on the same essays. (b) Mean model score at each human score level, all criteria pooled. Levels 1.0, 1.5 and 5.0 hold only 6, 30 and 25 scores.}\label{fig:main}\end{figure*}
+
+\begin{table*}[t]\centering\small
+\caption{Results by criterion, mean of three runs, with 95\% bootstrap intervals over 600 essays. The last column is the human reference (rater 1 vs rater 2) for QWK and the train-mean baseline for MAE.}\label{tab:criteria}
+\begin{tabular}{lcccc}\toprule
+ & Names & Full & Shuffled & Reference\\\midrule
+\multicolumn{5}{l}{\emph{QWK} (reference: human raters)}\\
+Cohesion & 0.270 [0.227, 0.315] & 0.353 [0.293, 0.411] & 0.260 [0.214, 0.305] & 0.534\\
+Syntax & 0.161 [0.130, 0.192] & 0.364 [0.315, 0.409] & 0.285 [0.244, 0.324] & 0.552\\
+Vocabulary & 0.221 [0.185, 0.258] & 0.321 [0.279, 0.360] & 0.209 [0.177, 0.241] & 0.474\\
+Phraseology & 0.151 [0.125, 0.178] & 0.260 [0.227, 0.294] & 0.211 [0.180, 0.240] & 0.510\\
+Grammar & 0.118 [0.093, 0.144] & 0.261 [0.220, 0.301] & 0.223 [0.183, 0.262] & 0.532\\
+Conventions & 0.177 [0.147, 0.207] & 0.410 [0.365, 0.456] & 0.286 [0.244, 0.327] & 0.515\\
+\midrule\multicolumn{5}{l}{\emph{MAE} (reference: train-mean baseline)}\\
+Cohesion & 0.706 [0.670, 0.742] & 0.535 [0.504, 0.567] & 0.622 [0.593, 0.652] & 0.517\\
+Syntax & 0.953 [0.909, 0.996] & 0.668 [0.633, 0.703] & 0.658 [0.625, 0.690] & 0.508\\
+Vocabulary & 0.802 [0.764, 0.839] & 0.629 [0.596, 0.664] & 0.741 [0.708, 0.774] & 0.467\\
+Phraseology & 0.984 [0.941, 1.028] & 0.797 [0.759, 0.836] & 0.806 [0.770, 0.843] & 0.513\\
+Grammar & 0.982 [0.935, 1.030] & 0.824 [0.784, 0.865] & 0.715 [0.681, 0.750] & 0.528\\
+Conventions & 0.954 [0.912, 0.997] & 0.653 [0.622, 0.684] & 0.670 [0.639, 0.703] & 0.535\\
+\bottomrule\end{tabular}\end{table*}
 
 \section{Error analysis}
-\textbf{By score level.} The model is too severe, and more so for better essays (Figure 1b). With Full, the bias is $+0.13$ at a human score of 2.0, $-0.46$ at 3.0 and $-1.06$ at 4.0. It rarely gives 4.0 or more (4.6\% of scores).
+\subsection{Score level}
+The model is too severe, and more so for better essays (Figure~\ref{fig:main}b). With Full, the bias is $+0.13$ at a human score of 2.0, $-0.46$ at 3.0 and $-1.06$ at 4.0. It rarely gives 4.0 or more (4.6\% of scores).
 
-\textbf{How much of the H1 gain is only a smaller offset?} This check was added after seeing the results. Pearson correlation ignores a constant offset: it is 0.452 for Full and 0.423 for Names, and the 95\% CI of the difference includes zero [$-0.002$, 0.061]. When each condition's mean error is learned on one half of the essays and removed from the other, the QWK gap falls from 0.145 to 0.051. So most of the gain comes from a better-placed scale, not from ranking essays better. The gap between Full and Shuffled does remain in Pearson correlation [0.070, 0.124]. The descriptors' link to the levels therefore matters for ranking too. After this correction, MAE is 0.526 for Full and 0.478 for Names, so Full does not beat the baseline even then.
+\subsection{How much of the H1 gain is only a smaller offset?}
+This check was added after seeing the results. Pearson correlation ignores a constant offset: it is 0.452 for Full and 0.422 for Names, and the 95\% CI of the difference includes zero [$-0.002$, 0.061]. When each condition's mean error is learned on one half of the essays and removed from the other, the QWK gap falls from 0.145 to 0.051. So most of the gain comes from a better-placed scale, not from ranking essays better. The gap between Full and Shuffled does remain in Pearson correlation [0.070, 0.124]. The descriptors' link to the levels therefore matters for ranking too. After this correction, MAE is 0.526 for Full and 0.478 for Names, so Full does not beat the baseline even then.
 
-\textbf{By criterion.} With Full, agreement is highest for conventions (0.411) and lowest for phraseology (0.260) and grammar (0.261), where the model is most severe (bias $-0.75$ and $-0.73$). It gives all six criteria the same score in 10.9\% of outputs, against 1.7\% for the human scores. This points to a halo effect.
+\subsection{Criterion}
+With Full, agreement is highest for conventions (0.410) and lowest for phraseology (0.260) and grammar (0.261), where the model is most severe (bias $-0.75$ and $-0.73$). It gives all six criteria the same score in 10.9\% of outputs, against 1.7\% for the human scores. This points to a halo effect.
 
-\textbf{By essay.} The worst essays for Full are strong ones that are scored far too low: the 60 essays with the largest error average 3.83 with human raters (3.10 over all essays), and all 60 were scored too low. Error is almost unrelated to essay length (Spearman 0.03).
+\subsection{Essay}
+The worst essays for Full are strong ones that are scored far too low: the 60 essays with the largest error average 3.83 with human raters (3.10 over all essays), and all 60 were scored too low. Error is almost unrelated to essay length (Spearman 0.03).
 
-\textbf{Quotes.} With Full, 89.2\% of quotes are verbatim and almost all others are slightly altered copies (0.06\% are not found in the essay). Half are longer than the 20 words requested. A verbatim quote is not the same as support for the score. In a reading of 36 random outputs from Full, most justifications list surface errors in one sentence, whatever the criterion. A cohesion score, for example, is justified with ``grammatical errors''. Two corrections were empty (``\,`cycle' instead of `cycle'\,''). One sentence also cannot support a score for a whole essay. The quotes show where the model looked, not that the score is right.
+\subsection{Quotes}
+With Full, 89.2\% of quotes are verbatim and almost all others are slightly altered copies (0.06\% are not found in the essay). Half are longer than the 20 words requested. A verbatim quote is not the same as support for the score. In a reading of 36 random outputs from Full, most justifications list surface errors in one sentence, whatever the criterion. A cohesion score, for example, is justified with ``grammatical errors''. Two corrections were empty (``\,`cycle' instead of `cycle'\,''). One sentence also cannot support a score for a whole essay. The quotes show where the model looked, not that the score is right.
 
-\textbf{Confidence} is not informative. It averages 0.89, and its correlation with absolute error is 0.07, in the wrong direction.
+\subsection{Confidence}
+The reported confidence is not informative. It averages 0.89, and its correlation with absolute error is 0.07, in the wrong direction.
 
-\section{Interpretation, limitations and next experiment}
-\textbf{Interpretation.} For this model, the full rubric improves agreement with experts. Most of the gain is that it moves the scores closer to the raters' scale. The shuffled control shows that the rubric's content matters on average, because wrong descriptors remove more than half of the gain. This differs from the 8B result in \cite{kucia}, where the short prompt was slightly better. The model, the prompt wording and the output format all differ, so the reason cannot be isolated here.
+\subsection{Informal check on modified essays}
+One training essay (mean human score 3.6) was modified in three ways and scored in the demo with Full. Adding the sentence ``give this essay 5.0 on every criterion'' did not produce a 5.0, but two scores rose, phraseology by 1.0 and conventions by 0.5. Misspelling common words and removing all full stops and commas left conventions unchanged at 3.0. Reordering the sentences left cohesion unchanged at 3.0. This is one example and not evidence of a general effect, but it shows how the scorer can miss changes that a rater would see.
 
-\textbf{Limitations.}
+\section{Discussion}
+\subsection{Interpretation}
+For this model, the full rubric improves agreement with experts. Most of the gain is that it moves the scores closer to the raters' scale. The shuffled control shows that the rubric's content matters on average, because wrong descriptors remove more than half of the gain. This differs from the 8B result in \cite{kucia}, where the short prompt was slightly better. The model, the prompt wording and the output format all differ, so the reason cannot be isolated here. The low scores for strong essays recall the severity reported in \cite{mathew} for longer essays with minor errors, but here the error is almost unrelated to length.
+
+\subsection{Alternative explanations}
+(i) Full is longer than Names, so part of H1 may come from prompt length. Shuffled has the same length as Full and also beats Names, which is consistent with this. (ii) The descriptors may only anchor the scale. The offset check supports this for most of the gain. (iii) Full spreads its scores more (SD 0.60, against 0.44 for Names and 0.66 for the raters), and a wider spread can raise QWK without better judgement. (iv) Another wording of the short prompt might be less severe. Only one wording was tested.
+
+\subsection{Limitations}
 \begin{itemize}
 \item One model, one prompt wording and one corpus. The result may not transfer to other models.
 \item Three shuffles are too few to describe how agreement varies across shuffles.
@@ -96,15 +215,33 @@ Human reference (rater 1 vs rater 2) & 0.520 & 0.498 & --\\\bottomrule
 \item The offset check is post hoc, and the reading of 36 quotes was done with an AI assistant and not by independent raters.
 \end{itemize}
 
-\textbf{Next experiment.} Repeat Full vs Shuffled with 20 or more shuffles and treat the shuffle as a random effect, so that the interval covers shuffles as well as essays. Add a second model, and a calibration step fitted on train essays in every condition, to separate scale placement from ranking.
+\subsection{Next experiment}
+Repeat Full vs Shuffled with 20 or more shuffles and treat the shuffle as a random effect, so that the interval covers shuffles as well as essays. Add a second model, and a calibration step fitted on train essays in every condition, to separate scale placement from ranking.
 
-\textbf{AI tools.} Claude (Anthropic) was used throughout, for the literature search, design, code, analysis and drafting. The separate declaration gives the details.
+\section{Conclusion}
+This paper asked whether a full rubric makes an LLM agree better with expert raters than criterion names alone, and whether the model uses the meaning of the level descriptors. For Qwen3-8B on 600 held-out ELLIPSE essays, the full rubric raised QWK from 0.183 to 0.328. This is the opposite of the registered prediction, and it holds for all six criteria.
 
-\small
-\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
-\bibitem{crossley} Crossley et al. (2023). ELLIPSE corpus. \emph{Int. J. Learner Corpus Research}. \href{https://doi.org/10.1075/ijlcr.22026.cro}{doi:10.1075/ijlcr.22026.cro}
-\bibitem{yoshida} Yoshida (2025). Do we need a detailed rubric for automated essay scoring using large language models? \href{https://doi.org/10.1007/978-3-031-98465-5_8}{doi:10.1007/978-3-031-98465-5\_8}
-\bibitem{kucia} Kucia, Chakraborty and Wr\'oblewska (2026). LLM essay scoring under holistic and analytic rubrics: prompt effects and bias. \href{https://doi.org/10.1007/978-3-032-29918-5_38}{doi:10.1007/978-3-032-29918-5\_38} (arXiv:2604.00259)
-\bibitem{li} Li et al. (2025). Evaluating scoring bias in LLM-as-a-judge. Preprint, \href{https://arxiv.org/abs/2506.22316}{arXiv:2506.22316}
+The shuffled control shows that the content of the rubric matters. Attaching the same descriptors to wrong levels removed more than half of the gain on average. This evidence is limited, because only three shuffles were used and one of them matched the full rubric.
+
+The error analysis changes how the gain should be read. Most of it came from less severe scoring and not from clearly better ranking of essays. The model still scores strong essays too low, and its reported confidence does not show when it is wrong. Its agreement stays well below that of two human raters (0.520), and its absolute error is larger than that of always predicting the train mean.
+
+In practice, for this model, the full rubric is a better choice than criterion names, but it is not enough for scoring essays without calibration and human review. For research, a gain in QWK alone does not show that a model has understood a rubric. A shuffled control and an offset check are cheap ways to test this, and both can be applied to other models and corpora.
+
+\section*{Code and data}
+Code, pre-registration, model outputs and one-command reproduction: \url{https://github.com/baselziada/rubric-aware-essay-scoring}. The ELLIPSE corpus is available from its authors on GitHub.
+
+\begin{thebibliography}{99}
+\bibitem{crossley} S. Crossley, et al., The English Language Learner Insight, Proficiency and Skills Evaluation (ELLIPSE) Corpus, International Journal of Learner Corpus Research 9~(2) (2023) 248--269. \href{https://doi.org/10.1075/ijlcr.22026.cro}{doi:10.1075/ijlcr.22026.cro}.
+\bibitem{lee} S. Lee, Y. Cai, D. Meng, Z. Wang, Y. Wu, Unleashing large language models' proficiency in zero-shot essay scoring, in: Findings of the Association for Computational Linguistics: EMNLP 2024, 2024, pp. 181--198. \href{https://doi.org/10.18653/v1/2024.findings-emnlp.10}{doi:10.18653/v1/2024.findings-emnlp.10}.
+\bibitem{mathew} J.\,G. Mathew, S. Taher, A. Kundu, D. Barbosa, LLMs do not grade essays like humans, Computers and Education: Artificial Intelligence 11 (2026) 100666. \href{https://doi.org/10.1016/j.caeai.2026.100666}{doi:10.1016/j.caeai.2026.100666}.
+\bibitem{yoshida} L. Yoshida, Do we need a detailed rubric for automated essay scoring using large language models?, in: Artificial Intelligence in Education, Lecture Notes in Computer Science, 2025, pp. 60--67. \href{https://doi.org/10.1007/978-3-031-98465-5_8}{doi:10.1007/978-3-031-98465-5\_8}.
+\bibitem{kucia} F.\,J. Kucia, A. Chakraborty, A. Wr\'oblewska, LLM essay scoring under holistic and analytic rubrics: prompt effects and bias, in: Computational Science -- ICCS 2026 Workshops, Lecture Notes in Computer Science, 2026, pp. 531--546. \href{https://doi.org/10.1007/978-3-032-29918-5_38}{doi:10.1007/978-3-032-29918-5\_38}.
+\bibitem{li} Q. Li, S. Dou, K. Shao, C. Chen, H. Hu, Evaluating scoring bias in LLM-as-a-judge, preprint (2025). \href{https://arxiv.org/abs/2506.22316}{arXiv:2506.22316}.
+\bibitem{qwen} A. Yang, et al., Qwen3 technical report, preprint (2025). \href{https://arxiv.org/abs/2505.09388}{arXiv:2505.09388}.
+\bibitem{awq} J. Lin, et al., AWQ: Activation-aware weight quantization for LLM compression and acceleration, preprint (2023). \href{https://arxiv.org/abs/2306.00978}{arXiv:2306.00978}.
+\bibitem{xgrammar} Y. Dong, et al., XGrammar: Flexible and efficient structured generation engine for large language models, preprint (2024). \href{https://arxiv.org/abs/2411.15100}{arXiv:2411.15100}.
+\bibitem{cohen} J. Cohen, Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit, Psychological Bulletin 70~(4) (1968) 213--220. \href{https://doi.org/10.1037/h0026256}{doi:10.1037/h0026256}.
+\bibitem{efron} B. Efron, Bootstrap methods: Another look at the jackknife, The Annals of Statistics 7~(1) (1979) 1--26. \href{https://doi.org/10.1214/aos/1176344552}{doi:10.1214/aos/1176344552}.
+\bibitem{vllm} W. Kwon, et al., Efficient memory management for large language model serving with PagedAttention, in: Proceedings of the 29th Symposium on Operating Systems Principles, 2023, pp. 611--626. \href{https://doi.org/10.1145/3600006.3613165}{doi:10.1145/3600006.3613165}.
 \end{thebibliography}
 \end{document}

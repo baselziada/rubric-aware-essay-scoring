@@ -1,4 +1,4 @@
-"""Draws results/figure1.png from results/analysis.json and results/errors.json."""
+"""Draws results/figure1.png and results/figure2.png from results/analysis.json and results/errors.json."""
 import argparse
 import json
 
@@ -53,9 +53,29 @@ def draw(analysis, errors):
     return fig
 
 
+def draw_runs(analysis):
+    """QWK of every single run. In Shuffled, each run uses a different shuffle."""
+    fig, ax = plt.subplots(figsize=(3.4, 2.3))
+    for k, c in enumerate(CONFIG["conditions"]):
+        name, marker, fill, _ = STYLE[c]
+        value = analysis["conditions"][c]["qwk_by_run"]
+        x = k + np.array([-0.2, 0, 0.2])
+        ax.hlines(np.mean(value), k - 0.36, k + 0.36, color="black", lw=1.4)
+        ax.plot(x, value, ls="none", marker=marker, ms=6, mfc=fill, mec="black")
+        for run, (i, v) in enumerate(zip(x, value), 1):
+            ax.annotate(str(run), (i, v), xytext=(0, -11), textcoords="offset points", ha="center", va="center", fontsize=7)
+    ax.set_xticks(range(3), [STYLE[c][0] for c in CONFIG["conditions"]])
+    ax.set_xlim(-0.5, 2.5)
+    ax.set_ylim(0.1, 0.4)
+    ax.set_ylabel("QWK with human score")
+    fig.tight_layout()
+    return fig
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--folder", default="results")
     folder = ROOT / p.parse_args().folder
-    draw(json.loads((folder / "analysis.json").read_text()), json.loads((folder / "errors.json").read_text())).savefig(
-        folder / "figure1.png")
+    analysis = json.loads((folder / "analysis.json").read_text())
+    draw(analysis, json.loads((folder / "errors.json").read_text())).savefig(folder / "figure1.png")
+    draw_runs(analysis).savefig(folder / "figure2.png")
