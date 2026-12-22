@@ -30,7 +30,7 @@ def draw(analysis, errors):
                       ecolor="black", elinewidth=0.8, capsize=2, label=name)
     left.axhline(0, color="0.5", lw=0.6)
     left.set_xticks(x, [c.capitalize() for c in CRITERIA], rotation=25, ha="right")
-    left.set_ylabel("Agreement with human score (QWK)")
+    left.set_ylabel("QWK with human score")
     left.margins(y=0.06)
     left.legend(fontsize=7, ncol=4, loc="lower left", bbox_to_anchor=(-0.02, 1.0), handletextpad=0.4, columnspacing=1.0)
 

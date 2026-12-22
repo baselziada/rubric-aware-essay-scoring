@@ -5,10 +5,9 @@
 \setlist{nosep,leftmargin=*}\captionsetup{font=small,labelfont=bf}
 \title{\vspace{-1.2cm}\large\bfseries Does rubric-aware prompting improve criterion-level essay scoring?\\ A controlled experiment on ELLIPSE}
 \author{Basel Zeyada}\date{22 December 2026}
-\newcommand{\PENDING}[1]{\fbox{PENDING: #1}}
 \begin{document}
 \maketitle
-\begin{abstract}\noindent\PENDING{abstract}\end{abstract}
+\begin{abstract}\noindent Large language models are often given a full scoring rubric, but it is unclear whether they use it. I scored 600 held-out ELLIPSE essays on six criteria with Qwen3-8B under three prompts: criterion names only, the full rubric, and a control in which each descriptor is attached to a wrong score level. Hypotheses and tests were registered before any result existed. Contrary to my prediction, the full rubric improved agreement with human raters: QWK 0.328 against 0.183 (difference 0.145, 95\% CI [0.123, 0.167]). It also beat the shuffled rubric on average (0.246), but one of three shuffles matched it. A post-hoc check suggests that most of the gain comes from less severe scoring and not from better ranking. The model stays well below human agreement (0.520), and its absolute error is worse than always predicting the train mean.\end{abstract}
 
 \section{Literature context and gap}
 \textbf{The human reference is modest.} ELLIPSE contains 6,482 essays by English language learners. Two trained raters scored each essay on six analytic criteria. Before adjudication, Cohen's kappa ranged from 0.518 (vocabulary) to 0.593 (grammar) \cite{crossley}. Model results on this corpus should be read against that level.
@@ -48,9 +47,58 @@ The question, metric, tests and refutation rules were committed before any model
 
 \textbf{What the pilot changed.} The first complete pilot run produced 1,079 half scores out of 1,080. The JSON constraint library had stored 3.0 as ``3'', so the model could not write ``3.0'' and was pushed to 3.5. Scores are now constrained as strings, and the pilot was repeated. Without this check, the output format would have distorted every result.
 
-\section{Results}\PENDING{main table, figure, H1, H2, baseline, human reference}
-\section{Error analysis}\PENDING{criterion, level, essay, quotes}
-\section{Interpretation, limitations and next experiment}\PENDING{}
+\section{Results}
+All 5,400 outputs were valid and all 600 essays were analysed. Five outputs needed more than one attempt.
+
+\begin{table}[h]\centering\small
+\caption{Agreement with the released human score, averaged over six criteria and three runs, with 95\% bootstrap intervals.}
+\begin{tabular}{lccc}\toprule
+ & QWK & MAE & Bias\\\midrule
+Names & 0.183 [0.157, 0.211] & 0.897 [0.865, 0.929] & $-0.86$\\
+Full & \textbf{0.328} [0.294, 0.362] & 0.684 [0.663, 0.707] & $-0.53$\\
+Shuffled & 0.246 [0.219, 0.272] & 0.702 [0.680, 0.725] & $-0.51$\\\midrule
+Baseline (train mean) & 0 & \textbf{0.511} & $-0.10$\\
+Human reference (rater 1 vs rater 2) & 0.520 & 0.498 & --\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{H1 is refuted: the full rubric helps.} Full minus Names is $+0.145$ QWK, 95\% CI [0.123, 0.167], Holm-adjusted $p<0.001$, $d_z=-0.81$ on absolute error. The direction is the opposite of the one predicted. It holds for all six criteria, from $+0.083$ (cohesion) to $+0.234$ (conventions).
+
+\textbf{H2 is supported on average.} Full minus Shuffled is $+0.083$ QWK, 95\% CI [0.059, 0.106], Holm-adjusted $p<0.001$. The effect on absolute error is very small ($d_z=-0.09$). The three shuffles also differ a lot: QWK was 0.335, 0.153 and 0.249. The first is as good as Full. The interval covers variation between essays, not between shuffles, so H2 rests on only three shuffles.
+
+\textbf{Against the baseline and the human reference.} Every condition has a larger MAE than always predicting the train mean, so none is usable as a scorer without calibration. Full reaches QWK 0.328, against 0.520 between the two raters. Compared with single raters, which is the like-for-like comparison, Full reaches 0.291.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{../results/figure1.png}
+\caption{(a) QWK by criterion, mean of three runs, with 95\% bootstrap intervals over 600 essays. Bars show agreement between the two human raters on the same essays. (b) Mean model score at each human score level, all criteria pooled. Levels 1.0, 1.5 and 5.0 hold only 6, 30 and 25 scores.}\end{figure}
+
+\section{Error analysis}
+\textbf{By score level.} The model is too severe, and more so for better essays (Figure 1b). With Full, the bias is $+0.13$ at a human score of 2.0, $-0.46$ at 3.0 and $-1.06$ at 4.0. It rarely gives 4.0 or more (4.6\% of scores).
+
+\textbf{How much of the H1 gain is only a smaller offset?} This check was added after seeing the results. Pearson correlation ignores a constant offset: it is 0.452 for Full and 0.423 for Names, and the 95\% CI of the difference includes zero [$-0.002$, 0.061]. When each condition's mean error is learned on one half of the essays and removed from the other, the QWK gap falls from 0.145 to 0.051. So most of the gain comes from a better-placed scale, not from ranking essays better. The gap between Full and Shuffled does remain in Pearson correlation [0.070, 0.124]. The descriptors' link to the levels therefore matters for ranking too. After this correction, MAE is 0.526 for Full and 0.478 for Names, so Full does not beat the baseline even then.
+
+\textbf{By criterion.} With Full, agreement is highest for conventions (0.411) and lowest for phraseology (0.260) and grammar (0.261), where the model is most severe (bias $-0.75$ and $-0.73$). It gives all six criteria the same score in 10.9\% of outputs, against 1.7\% for the human scores. This points to a halo effect.
+
+\textbf{By essay.} The worst essays for Full are strong ones that are scored far too low: the 60 essays with the largest error average 3.83 with human raters (3.10 over all essays), and all 60 were scored too low. Error is almost unrelated to essay length (Spearman 0.03).
+
+\textbf{Quotes.} With Full, 89.2\% of quotes are verbatim and almost all others are slightly altered copies (0.06\% are not found in the essay). Half are longer than the 20 words requested. A verbatim quote is not the same as support for the score. In a reading of 36 random outputs from Full, most justifications list surface errors in one sentence, whatever the criterion. A cohesion score, for example, is justified with ``grammatical errors''. Two corrections were empty (``\,`cycle' instead of `cycle'\,''). One sentence also cannot support a score for a whole essay. The quotes show where the model looked, not that the score is right.
+
+\textbf{Confidence} is not informative. It averages 0.89, and its correlation with absolute error is 0.07, in the wrong direction.
+
+\section{Interpretation, limitations and next experiment}
+\textbf{Interpretation.} For this model, the full rubric improves agreement with experts. Most of the gain is that it moves the scores closer to the raters' scale. The shuffled control shows that the rubric's content matters on average, because wrong descriptors remove more than half of the gain. This differs from the 8B result in \cite{kucia}, where the short prompt was slightly better. The model, the prompt wording and the output format all differ, so the reason cannot be isolated here.
+
+\textbf{Limitations.}
+\begin{itemize}
+\item One model, one prompt wording and one corpus. The result may not transfer to other models.
+\item Three shuffles are too few to describe how agreement varies across shuffles.
+\item Full and Names differ in length as well as content. Shuffled controls for length only against Full.
+\item Runs vary: agreement between two runs of Full is QWK 0.569.
+\item ELLIPSE is public and part of it was used in a 2022 Kaggle competition, so the model may have seen some essays or scores.
+\item The offset check is post hoc, and the reading of 36 quotes was done with an AI assistant and not by independent raters.
+\end{itemize}
+
+\textbf{Next experiment.} Repeat Full vs Shuffled with 20 or more shuffles and treat the shuffle as a random effect, so that the interval covers shuffles as well as essays. Add a second model, and a calibration step fitted on train essays in every condition, to separate scale placement from ranking.
+
+\textbf{AI tools.} Claude (Anthropic) was used throughout, for the literature search, design, code, analysis and drafting. The separate declaration gives the details.
 
 \small
 \begin{thebibliography}{9}\setlength{\itemsep}{0pt}

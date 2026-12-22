@@ -118,7 +118,41 @@ def quotes(folder, ids, text):
         out[c] = {"kinds": {k: r4(v) for k, v in t["kind"].value_counts(normalize=True).items()},
                   "verbatim_by_criterion": {k: r4((g["kind"] == "verbatim").mean()) for k, g in t.groupby("criterion", sort=False)},
                   "within_3_to_20_words": r4(t["words"].between(3, 20).mean()),
+                  "over_20_words": r4((t["words"] > 20).mean()),
                   "same_quote_for_two_criteria": r4(t["repeated"].mean())}
+    return out
+
+
+def post_hoc(score, truth, samples=2000, splits=200):
+    """Added after seeing the results. How much of each gain is only a smaller constant offset?
+
+    Pearson correlation ignores any constant shift. The shift test removes each condition's mean
+    error, learned on a random half of the essays, and scores the other half.
+    """
+    names = CONFIG["conditions"]
+    target = np.broadcast_to(truth[:, None, None], score.shape)
+
+    def pearson(idx):
+        x, y = score[idx], target[idx]
+        x, y = (x - x.mean(0)) / x.std(0), (y - y.mean(0)) / y.std(0)
+        return (x * y).mean(0)
+
+    n, rng = len(score), np.random.default_rng(CONFIG["sample_seed"])
+    boot = np.array([pearson(rng.integers(0, n, n)).mean((1, 2)) for _ in range(samples)])
+    full = names.index("full")
+    out = {"pearson": {c: r4(v) for c, v in zip(names, pearson(np.arange(n)).mean((1, 2)))},
+           "pearson_difference_ci95": {
+               f"full_minus_{c}": [r4(v) for v in np.percentile(boot[:, full] - boot[:, names.index(c)], [2.5, 97.5])]
+               for c in ("names", "shuffled")}}
+    shifted = []
+    for _ in range(splits):
+        order = rng.permutation(n)
+        fit, test = order[: n // 2], order[n // 2:]
+        moved = np.clip(np.round((score[test] - (score[fit] - target[fit]).mean(0)) * 2) / 2, 1, 5)
+        shifted.append([qwk(moved, target[test]).mean((1, 2)), np.abs(moved - target[test]).mean((0, 2, 3))])
+    for k, metric in enumerate(("qwk", "mae")):
+        out[f"{metric}_after_shift"] = {c: r4(v) for c, v in zip(names, np.mean(shifted, 0)[k])}
+    out["shuffled_qwk_by_shuffle_and_criterion"] = np.round(qwk(score, target)[names.index("shuffled")], 3).tolist()
     return out
 
 
@@ -135,7 +169,7 @@ def main():
     words = np.array([len(text[i].split()) for i in ids])
     essay_summary, table = by_essay(ids, score, truth, words)
     report = {"essays": len(ids), "human_reference": human_reference(ids, score), "by_level": by_level(score, truth),
-              "spread": spread(score, truth), "by_essay": essay_summary, "quotes": quotes(a.folder, ids, text)}
+              "spread": spread(score, truth), "by_essay": essay_summary, "quotes": quotes(a.folder, ids, text), "post_hoc": post_hoc(score, truth)}
     (ROOT / a.folder / "errors.json").write_text(json.dumps(report, indent=2))
     table.to_csv(ROOT / a.folder / "worst_essays.csv", index_label="text_id_kaggle")
     print(json.dumps(report, indent=2))

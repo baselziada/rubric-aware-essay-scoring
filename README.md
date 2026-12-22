@@ -10,8 +10,20 @@ under three prompts that differ only in their rubric block:
 The question, hypotheses, metric, test and refutation criteria are in [PREREGISTRATION.md](PREREGISTRATION.md),
 committed before any model output was produced.
 
-Status: technical pilot done; main experiment not yet run. Changes made after the pilot are listed under
-"Amendments" in the pre-registration.
+## Result
+
+600 held-out essays, 3 conditions, 3 runs (5,400 outputs, all valid). Agreement with human scores, mean of six criteria:
+
+| | QWK [95% CI] | MAE |
+|---|---|---|
+| names | 0.183 [0.157, 0.211] | 0.897 |
+| full | 0.328 [0.294, 0.362] | 0.684 |
+| shuffled | 0.246 [0.219, 0.272] | 0.702 |
+| train-mean baseline | 0 | 0.511 |
+| rater 1 vs rater 2 | 0.520 | 0.498 |
+
+The full rubric helped, against the registered prediction. Details and limits are in the [report](report/report.pdf).
+Changes made after the pilot are listed under "Amendments" in the pre-registration.
 
 ## Files
 
@@ -25,12 +37,27 @@ Status: technical pilot done; main experiment not yet run. Changes made after th
 | `src/score.py` | Scoring; resumes after an interruption |
 | `src/pilot_report.py` | Speed, format and quote checks; never reads human scores |
 | `src/analyse.py` | The pre-registered analysis; writes `results/analysis.json` |
-| `requirements-gpu.lock` | Every package version used |
+| `src/errors.py` | Error analysis, human reference and the post-hoc check; writes `results/errors.json` |
+| `src/figures.py` | Draws `results/figure1.png` |
+| `src/demo.py` | Live demo |
+| `results/` | Raw model outputs of the main run and everything computed from them |
+| `requirements-gpu.lock`, `requirements-demo.lock`, `requirements-analysis.txt` | Package versions |
+| `AI_TOOLS.md` | Declaration of AI tools |
 | `tests/` | Checks that need no GPU |
 
-## Run
+## Reproduce the results (one command, no GPU)
 
-Needs an NVIDIA GPU with 16 GB of memory. Written for a Kaggle session with two T4 GPUs.
+```
+pip install -r requirements-analysis.txt   # Python 3.12
+bash reproduce.sh
+```
+
+This rebuilds every number and the figure from the saved model outputs.
+
+## Run the model again
+
+Needs an NVIDIA GPU with 16 GB of memory. Model: `Qwen/Qwen3-8B-AWQ`, revision in `config.json`. The full run took
+3.3 hours on two Kaggle T4 GPUs.
 
 ```
 pip install -r requirements-gpu.lock   # Python 3.12
@@ -39,11 +66,23 @@ bash run.sh test 600
 ```
 
 On Kaggle, import `kaggle/pilot.ipynb` or `kaggle/main.ipynb`, select GPU T4 x2, turn the internet on, and use Save & Run All.
+`run.sh` skips outputs that already exist, so delete `results/test_shard*.jsonl` first for a fresh run.
+
+## Demo
+
+On Kaggle, import `kaggle/demo.ipynb`, select GPU T4 x2, turn the internet on, and use Run All. The last cell prints a link
+to a page that scores a pasted essay. On your own GPU:
+
+```
+pip install -r requirements-demo.lock
+python src/demo.py                    # web page
+python src/demo.py --file essay.txt   # JSON in the terminal
+```
 
 Tests: `python -m pytest tests`
 
 ## Data
 
-ELLIPSE corpus: Crossley et al. (2023), https://doi.org/10.1075/ijlcr.22026.cro. The essays are not copied into this
-repository. The challenge brief gives the licence as CC BY-NC-SA 4.0; the corpus README currently states CC BY 4.0.
+ELLIPSE corpus: Crossley et al. (2023), https://doi.org/10.1075/ijlcr.22026.cro. The full essays are not copied into this
+repository; the model outputs contain short quotes from them. The challenge brief gives the licence as CC BY-NC-SA 4.0; the corpus README currently states CC BY 4.0.
 The rubric file is adapted from the corpus repository (formatting only).
