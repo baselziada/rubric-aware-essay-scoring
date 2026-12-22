@@ -100,4 +100,10 @@ For each criterion, in this order: a verbatim quote from the essay, a short just
 
 ## Amendments
 
-None.
+All amendments were made on 22 December 2026, after the technical pilot on 20 training essays and before any test essay was scored. The pilot outputs were not compared with human scores.
+
+1. **Sample size: 600 essays.** The pilot projects 3.38 hours for 600 essays on two T4 GPUs, below the 5-hour limit, so the rule in section 4 gives 600.
+2. **Inference engine: vLLM 0.8.5.post1 instead of 0.10.2.** Version 0.10.2 was too slow on T4 GPUs to finish the pilot: 11 and 13 of 90 outputs per GPU after about 26 minutes. The model, its revision and the decoding settings did not change. All package versions are pinned in `requirements-gpu.lock`.
+3. **Output format: scores and confidences are constrained as strings and then converted to numbers.** With numeric values, the JSON constraint library stored 3.0 as "3", so the model could not write "3.0" and was pushed to 3.5. In a first complete pilot run, 1,079 of the 1,080 scores were half scores (1.5, 2.5, 3.5, 4.5). That run was discarded and the pilot was repeated. The prompt text did not change.
+
+Final pilot: 180 of 180 outputs were valid on the first attempt. Quotes were verbatim in 93.6% (names), 89.2% (full) and 91.7% (shuffled) of cases.

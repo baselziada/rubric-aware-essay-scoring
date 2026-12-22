@@ -10,7 +10,8 @@ under three prompts that differ only in their rubric block:
 The question, hypotheses, metric, test and refutation criteria are in [PREREGISTRATION.md](PREREGISTRATION.md),
 committed before any model output was produced.
 
-Status: code ready, technical pilot not yet run.
+Status: technical pilot done; main experiment not yet run. Changes made after the pilot are listed under
+"Amendments" in the pre-registration.
 
 ## Files
 
@@ -23,6 +24,8 @@ Status: code ready, technical pilot not yet run.
 | `src/prepare_data.py` | Downloads the corpus at a fixed commit and draws the samples |
 | `src/score.py` | Scoring; resumes after an interruption |
 | `src/pilot_report.py` | Speed, format and quote checks; never reads human scores |
+| `src/analyse.py` | The pre-registered analysis; writes `results/analysis.json` |
+| `requirements-gpu.lock` | Every package version used |
 | `tests/` | Checks that need no GPU |
 
 ## Run
@@ -30,11 +33,12 @@ Status: code ready, technical pilot not yet run.
 Needs an NVIDIA GPU with 16 GB of memory. Written for a Kaggle session with two T4 GPUs.
 
 ```
-pip install -r requirements-gpu.txt
+pip install -r requirements-gpu.lock   # Python 3.12
 bash run.sh pilot 20
+bash run.sh test 600
 ```
 
-On Kaggle, import `kaggle/pilot.ipynb`, select GPU T4 x2, turn the internet on, and use Save & Run All.
+On Kaggle, import `kaggle/pilot.ipynb` or `kaggle/main.ipynb`, select GPU T4 x2, turn the internet on, and use Save & Run All.
 
 Tests: `python -m pytest tests`
 

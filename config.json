@@ -5,6 +5,7 @@
   "max_model_len": 8192,
   "max_tokens": 1500,
   "gpu_memory_utilization": 0.9,
+  "max_num_seqs": 24,
   "sampling": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 0.0},
   "conditions": ["names", "full", "shuffled"],
   "run_seeds": [11, 22, 33],

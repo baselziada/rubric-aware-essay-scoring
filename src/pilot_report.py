@@ -1,5 +1,6 @@
-"""Technical pilot report: speed, format and quotes. Human scores are never read."""
+"""Technical pilot report: speed, format, quotes and range of scores. Human scores are never read."""
 import json
+from collections import Counter
 
 import pandas as pd
 
@@ -24,6 +25,8 @@ def main(folder="results", max_hours=5.0):
             "valid": sum(r["valid"] for r in part),
             "valid_first_attempt": sum(r["valid"] and r["attempts"] == 1 for r in part),
             "verbatim_quotes": round(sum(quotes) / len(quotes), 3) if quotes else None,
+            "scores_given": dict(sorted(Counter(v["score"] for r in part if r["valid"] for v in r["result"].values()).items())),
+            "confidences_given": dict(sorted(Counter(v["confidence"] for r in part if r["valid"] for v in r["result"].values()).items())),
             "mean_tokens_in": round(sum(r["tokens_in"] for r in part) / len(part)) if part else None,
             "mean_tokens_out": round(sum(r["tokens_out"] for r in part) / len(part)) if part else None,
         }

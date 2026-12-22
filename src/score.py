@@ -38,6 +38,8 @@ class VLLMEngine:
             max_model_len=CONFIG["max_model_len"],
             gpu_memory_utilization=CONFIG["gpu_memory_utilization"],
             seed=0,
+            max_num_seqs=CONFIG["max_num_seqs"],
+            guided_decoding_backend="xgrammar:disable-any-whitespace,no-fallback",
         )
         self.tokenizer = self.llm.get_tokenizer()
 
@@ -113,7 +115,7 @@ def main():
     p.add_argument("--limit", type=int, required=True, help="number of essays from the fixed random order")
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--num-shards", type=int, default=1)
-    p.add_argument("--batch-size", type=int, default=36)
+    p.add_argument("--batch-size", type=int, default=270)
     p.add_argument("--out", default="results")
     a = p.parse_args()
     out = ROOT / a.out

@@ -74,13 +74,15 @@ Return only a JSON object."""
 
 
 def output_schema():
+    # Scores are constrained as strings: xgrammar turns the number 3.0 into "3", which blocks "3.0"
+    # and pushes the model to 3.5. parse_output turns them back into numbers.
     item = {
         "type": "object",
         "properties": {
             "quote": {"type": "string"},
             "justification": {"type": "string"},
-            "score": {"type": "number", "enum": SCORES},
-            "confidence": {"type": "number", "enum": CONFIDENCES},
+            "score": {"type": "string", "enum": [str(s) for s in SCORES]},
+            "confidence": {"type": "string", "enum": [str(c) for c in CONFIDENCES]},
         },
         "required": ["quote", "justification", "score", "confidence"],
         "additionalProperties": False,
@@ -94,16 +96,19 @@ def output_schema():
 
 
 def parse_output(text):
-    """Return the parsed scores, or None when the output breaks the format."""
+    """Return the scores as numbers, or None when the output breaks the format."""
     try:
         data = json.loads(text)
+        result = {}
         for c in CRITERIA:
-            item = data[c]
-            if float(item["score"]) not in SCORES or not 0 <= float(item["confidence"]) <= 1:
+            quote, justification = data[c]["quote"], data[c]["justification"]
+            score, confidence = float(data[c]["score"]), float(data[c]["confidence"])
+            if score not in SCORES or confidence not in CONFIDENCES:
                 return None
-            if not isinstance(item["quote"], str) or not isinstance(item["justification"], str):
+            if not isinstance(quote, str) or not isinstance(justification, str):
                 return None
-        return {c: data[c] for c in CRITERIA}
+            result[c] = {"quote": quote, "justification": justification, "score": score, "confidence": confidence}
+        return result
     except (ValueError, KeyError, TypeError):
         return None
 

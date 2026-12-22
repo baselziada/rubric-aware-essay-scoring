@@ -8,7 +8,7 @@ from common import (CONFIG, CRITERIA, LEVELS, RUBRIC, build_messages, output_sch
                     quote_is_verbatim, rubric_block, shuffled_levels)
 from score import run
 
-GOOD = json.dumps({c: {"quote": "a b", "justification": "x", "score": 3.0, "confidence": 0.5} for c in CRITERIA})
+GOOD = json.dumps({c: {"quote": "a b", "justification": "x", "score": "3.0", "confidence": "0.5"} for c in CRITERIA})
 
 
 def test_no_descriptor_keeps_its_level():
@@ -38,10 +38,17 @@ def test_only_the_rubric_block_differs():
 
 
 def test_parser():
-    assert parse_output(GOOD)
+    assert parse_output(GOOD)["syntax"]["score"] == 3.0
     assert parse_output(GOOD.replace("3.0", "3.2")) is None
     assert parse_output(GOOD[:-5]) is None
     assert list(output_schema()["properties"]) == CRITERIA
+
+
+def test_every_score_can_be_written_in_the_schema():
+    # Numbers in an enum lose their form inside xgrammar (3.0 becomes 3), so the schema must use strings.
+    fields = output_schema()["properties"]["cohesion"]["properties"]
+    assert fields["score"]["enum"] == ["1.0", "1.5", "2.0", "2.5", "3.0", "3.5", "4.0", "4.5", "5.0"]
+    assert all(isinstance(x, str) for x in fields["confidence"]["enum"])
 
 
 def test_quotes():
