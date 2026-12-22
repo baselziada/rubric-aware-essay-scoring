@@ -1,0 +1,17 @@
+{
+  "model": "Qwen/Qwen3-8B-AWQ",
+  "revision": "4da05a8edb55c6046cce958586c33b61da07bb79",
+  "dtype": "float16",
+  "max_model_len": 8192,
+  "max_tokens": 1500,
+  "gpu_memory_utilization": 0.9,
+  "sampling": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 0.0},
+  "conditions": ["names", "full", "shuffled"],
+  "run_seeds": [11, 22, 33],
+  "shuffle_seeds": [101, 102, 103],
+  "retry_seed_offsets": [1000, 2000],
+  "sample_seed": 20261222,
+  "pilot_size": 20,
+  "test_size_max": 600,
+  "corpus_commit": "710963bbf1acf23a28e40643d9f937d06f047dd4"
+}
